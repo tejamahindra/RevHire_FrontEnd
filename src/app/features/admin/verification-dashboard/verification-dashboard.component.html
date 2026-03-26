@@ -1,0 +1,274 @@
+<div class="container py-5" [class.text-white]="themeService.isDarkMode()">
+    <div class="d-flex flex-column mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h2 fw-bold mb-1">Admin Dashboard</h1>
+                <p class="text-secondary small">Manage employer verifications and system users.</p>
+            </div>
+            <button (click)="refreshDashboard()" class="btn btn-outline-primary rounded-pill px-4 btn-sm d-flex align-items-center gap-2">
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" *ngIf="isLoading"></span>
+                Refresh Data
+            </button>
+        </div>
+        <div class="tab-scroller d-flex gap-2">
+            <button class="tab-btn" style="cursor: pointer;" [class.active]="activeTab === 'QUEUE'" (click)="setTab('QUEUE')">
+                <i class="bi bi-shield-check"></i> Verification Queue
+                <span class="badge bg-primary ms-2" *ngIf="queue.length > 0">{{ queue.length }}</span>
+            </button>
+            <button class="tab-btn" style="cursor: pointer;" [class.active]="activeTab === 'USERS'" (click)="setTab('USERS')">
+                <i class="bi bi-people"></i> Admin Management
+            </button>
+            <button class="tab-btn" style="cursor: pointer;" [class.active]="activeTab === 'HISTORY'" (click)="setTab('HISTORY')">
+                <i class="bi bi-clock-history"></i> Verification History
+            </button>
+        </div>
+    </div>
+    <div class="row g-4">
+        <ng-container *ngIf="activeTab === 'QUEUE'">
+            <div [class]="selectedEmployer ? 'col-lg-5' : 'col-12'">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden" [class.bg-dark]="themeService.isDarkMode()" [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()">
+                    <div class="table-responsive">
+                        <table class="table mb-0" [class.table-dark]="themeService.isDarkMode()">
+                            <thead class="bg-light" [class.bg-dark]="themeService.isDarkMode()">
+                                <tr>
+                                    <th class="ps-4">Company</th>
+                                    <th>Status</th>
+                                    <th>Docs</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let emp of queue" [class.table-primary]="selectedEmployer?.employerId === emp.employerId">
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold">{{ emp.companyName }}</div>
+                                        <div class="small text-secondary">Employer ID: #{{ emp.employerId }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill px-3" [ngClass]="getStatusBadgeClass(emp.verificationStatus)">
+                                            {{ getStatusText(emp.verificationStatus) }}
+                                        </span>
+                                    </td>
+                                    <td>{{ emp.documents.length }} docs</td>
+                                    <td class="text-end pe-4">
+                                        <button *ngIf="emp.verificationStatus === 'PENDING' || emp.verificationStatus === 'VERIFIED'" (click)="startReview(emp)" [disabled]="isProcessing" class="btn btn-sm btn-primary rounded-pill px-3">
+                                            {{ emp.verificationStatus === 'VERIFIED' ? 'Upgrade / Review' : 'Start Review' }}
+                                        </button>
+                                        <button *ngIf="emp.verificationStatus === 'IN_REVIEW'" (click)="startReview(emp)" class="btn btn-sm btn-info rounded-pill px-3">
+                                            Continue Review
+                                        </button>
+                                        <span *ngIf="emp.verificationStatus === 'CERTIFIED'" class="text-primary small fw-bold">Certified ✓</span>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="queue.length === 0 && !isLoading">
+                                    <td colspan="4" class="text-center py-5">
+                                        <div class="text-secondary opacity-50 mb-2">No pending verification requests</div>
+                                        <div class="small">Great job! The queue is empty.</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="selectedEmployer" class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 20px;" [class.bg-dark]="themeService.isDarkMode()" [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()">
+                    <div class="card-header bg-transparent border-bottom p-4 d-flex justify-content-between align-items-center" [class.border-secondary]="themeService.isDarkMode()">
+                        <h3 class="h5 fw-bold mb-0">Reviewing: {{ selectedEmployer.companyName }}</h3>
+                        <button (click)="closeReview()" class="btn-close" [class.btn-close-white]="themeService.isDarkMode()"></button>
+                    </div>
+                    <div class="card-body p-4 overflow-auto" style="max-height: 70vh;">
+                        <h6 class="fw-bold mb-3">Verification Documents</h6>
+                        <div class="row g-3 mb-4">
+                            <div *ngFor="let doc of selectedEmployer.documents" class="col-md-6">
+                                <div class="p-3 border rounded-3 position-relative" [class.border-secondary]="themeService.isDarkMode()">
+                                    <div class="small fw-semibold mb-2">{{ getDocTypeLabel(doc.documentType) }}</div>
+                                    <div class="bg-light rounded p-4 text-center mb-2" [class.bg-secondary]="themeService.isDarkMode()" [class.bg-opacity-10]="themeService.isDarkMode()">
+                                        <i class="bi bi-file-earmark-text display-6"></i>
+                                        <div class="mt-2 small text-truncate">{{ doc.documentUrl.substring(0, 30) }}...</div>
+                                    </div>
+                                    <button (click)="viewDocument(doc.documentUrl)" class="btn btn-sm btn-outline-primary w-100 rounded-pill">View Full Document</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info border-0 p-3 mb-4" [class.bg-opacity-10]="!themeService.isDarkMode()">
+                            <div class="d-flex gap-3">
+                                <i class="bi bi-info-circle-fill"></i>
+                                <div class="small">
+                                    <strong>Admin Guidelines:</strong> Ensure the documents belong to the registered company and are official government-issued identifications or registrations.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top p-4" [class.border-secondary]="themeService.isDarkMode()">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="small text-secondary">Choose the verification level for this employer.</span>
+                            <div class="d-flex gap-2">
+                                <button (click)="completeReview(VerificationStatus.REJECTED)" [disabled]="isProcessing" class="btn btn-sm btn-outline-danger rounded-pill px-3">Reject</button>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <button (click)="completeReview(VerificationStatus.VERIFIED)" [disabled]="isProcessing" class="btn btn-success flex-grow-1 rounded-pill py-2">
+                                <i class="bi bi-check-circle me-2"></i> Approve (Standard)
+                            </button>
+                            <button (click)="completeReview(VerificationStatus.CERTIFIED)" [disabled]="isProcessing" class="btn btn-primary flex-grow-1 rounded-pill py-2">
+                                <i class="bi bi-patch-check-fill me-2"></i> Certify (Premium)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="activeTab === 'USERS'">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden" [class.bg-dark]="themeService.isDarkMode()" [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()">
+                    <div class="card-header bg-transparent border-bottom p-4" [class.border-secondary]="themeService.isDarkMode()">
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="input-group search-box">
+                                <span class="input-group-text bg-transparent border-end-0" [class.border-secondary]="themeService.isDarkMode()">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    class="form-control border-start-0" 
+                                    [class.bg-dark]="themeService.isDarkMode()" 
+                                    [class.text-white]="themeService.isDarkMode()" 
+                                    [class.border-secondary]="themeService.isDarkMode()"
+                                    placeholder="Search by name or email..." 
+                                    [(ngModel)]="searchTerm"
+                                    (ngModelChange)="filterUsers()">
+                            </div>
+                            <button *ngIf="authService.isSuperAdmin()" (click)="onAddAdmin()" class="btn btn-primary rounded-pill px-4 d-flex align-items-center gap-2 text-nowrap">
+                                <i class="bi bi-person-plus-fill"></i>
+                                Add New Admin
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0" [class.table-dark]="themeService.isDarkMode()">
+                            <thead class="bg-light" [class.bg-dark]="themeService.isDarkMode()">
+                                <tr>
+                                    <th class="ps-4">User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th class="text-end pe-4">Status / Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let user of filteredUsers">
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="user-avatar">{{ user.name.charAt(0) }}</div>
+                                            <div>
+                                                <div class="fw-bold">{{ user.name }}</div>
+                                                <div class="small text-secondary">ID: #{{ user.id }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="badge rounded-pill px-3" [class.bg-primary]="user.role === 'ADMIN'" [class.bg-info]="user.role === 'EMPLOYER'" [class.bg-secondary]="user.role === 'JOB_SEEKER'">
+                                            {{ user.role }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <button 
+                                            *ngIf="user.role !== 'ADMIN' && authService.isSuperAdmin()" 
+                                            (click)="promoteToAdmin(user)" 
+                                            [disabled]="isProcessing"
+                                            class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            Promote to Admin
+                                        </button>
+                                        <button 
+                                            *ngIf="user.role === 'ADMIN' && authService.isSuperAdmin() && user.email !== 'revhireorganization@gmail.com'" 
+                                            (click)="removeAdminAccess(user)" 
+                                            [disabled]="isProcessing"
+                                            class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                            Remove Access
+                                        </button>
+                                        <span *ngIf="user.role === 'ADMIN' && (!authService.isSuperAdmin() || user.email === 'revhireorganization@gmail.com')" class="text-primary small fw-bold">
+                                            {{ user.email === 'revhireorganization@gmail.com' ? 'Super Administrator' : 'System Administrator' }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="filteredUsers.length === 0 && !isLoading">
+                                    <td colspan="4" class="text-center py-5">
+                                        <div class="text-secondary opacity-50 mb-2">No users found matching your search</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <ng-container *ngIf="activeTab === 'HISTORY'">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden" [class.bg-dark]="themeService.isDarkMode()" [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()">
+                    <div class="card-header bg-transparent border-bottom p-4" [class.border-secondary]="themeService.isDarkMode()">
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="input-group search-box">
+                                <span class="input-group-text bg-transparent border-end-0" [class.border-secondary]="themeService.isDarkMode()">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input 
+                                    type="text" 
+                                    class="form-control border-start-0" 
+                                    [class.bg-dark]="themeService.isDarkMode()" 
+                                    [class.text-white]="themeService.isDarkMode()" 
+                                    [class.border-secondary]="themeService.isDarkMode()"
+                                    placeholder="Search by company name..." 
+                                    [(ngModel)]="historySearchTerm"
+                                    (ngModelChange)="onHistorySearch()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0" [class.table-dark]="themeService.isDarkMode()">
+                            <thead class="bg-light" [class.bg-dark]="themeService.isDarkMode()">
+                                <tr>
+                                    <th class="ps-4">Company Name</th>
+                                    <th>Status Outcome</th>
+                                    <th>Reviewed By</th>
+                                    <th>Decision Date</th>
+                                    <th class="pe-4">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let record of history">
+                                    <td class="ps-4 py-3">
+                                        <div class="fw-bold text-primary">{{ record.companyName }}</div>
+                                        <div class="small text-secondary">Employer ID: #{{ record.employerId }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="badge rounded-pill px-3" [ngClass]="getStatusBadgeClass(record.status)">
+                                            {{ getStatusText(record.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-person-check text-success"></i>
+                                            <span>{{ record.reviewedByName }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="small">{{ record.reviewedAt | date:'mediumDate' }}</div>
+                                        <div class="text-secondary small">{{ record.reviewedAt | date:'shortTime' }}</div>
+                                    </td>
+                                    <td class="pe-4">
+                                        <span class="small text-secondary italic">{{ record.remarks || 'No remarks provided' }}</span>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="history.length === 0 && !isLoading">
+                                    <td colspan="5" class="text-center py-5">
+                                        <div class="text-secondary opacity-50 mb-2">No verification history found</div>
+                                        <div class="small">Past decisions will appear here as they are processed.</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+</div>

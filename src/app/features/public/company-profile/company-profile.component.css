@@ -1,0 +1,31 @@
+.cp-page {
+  max-width: 980px;
+}
+.dark-ui .card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+}
+.company-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+}
+.dark-ui .company-logo {
+  border-color: #334155;
+}
+.verified-badge, .certified-badge {
+  display: inline-block;
+  background-size: contain;
+  background-repeat: no-repeat;
+  vertical-align: middle;
+}
+.verified-badge {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310B981'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'%3E%3C/path%3E%3C/svg%3E");
+}
+.certified-badge {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233B82F6'%3E%3Cpath d='M12 1L9 9H1L7 14L5 22L12 17L19 22L17 14L23 9H15L12 1z'%3E%3C/path%3E%3C/svg%3E");
+}

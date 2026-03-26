@@ -1,0 +1,63 @@
+<section class="auth-shell" [class.dark-ui]="themeService.isDarkMode()">
+  <div class="auth-grid">
+    <aside class="auth-panel">
+      <div class="panel-content">
+        <span class="auth-chip">Welcome Back</span>
+        <h1>Step back in and keep growing</h1>
+        <p>Track applications, discover opportunities, and move faster with RevHire.</p>
+        <ul>
+          <li>✅ One-click apply and ATS support</li>
+          <li>📊 Real-time application tracking</li>
+          <li>🔐 Secure OTP password reset</li>
+        </ul>
+        <div class="auth-visual">
+          <article class="visual-card">
+            <img
+              src="assets/images/hero-login-final.png"
+              alt="Office Style Image"
+              loading="lazy" />
+            <div class="visual-caption">Build your profile, apply smarter, and get hired faster.</div>
+          </article>
+        </div>
+      </div>
+    </aside>
+    <div class="auth-card">
+      <div class="form-header">
+        <h2>Log In</h2>
+        <p class="sub">Use your registered email and password</p>
+      </div>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="field-group">
+          <label>Email</label>
+          <input type="email" formControlName="email" class="form-control" placeholder="you@example.com" />
+          <small class="err" *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">Enter a valid email.</small>
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <div class="pwd-row">
+            <input [type]="showPassword ? 'text' : 'password'" formControlName="password" class="form-control" placeholder="Your password" />
+            <button type="button" class="btn btn-outline-secondary" (click)="togglePasswordVisibility()">{{ showPassword ? 'Hide' : 'Show' }}</button>
+          </div>
+          <small class="err" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">Password must be at least 6 characters.</small>
+        </div>
+        <button class="btn btn-primary w-100 mt-3" [disabled]="isLoading || loginForm.invalid" type="submit">
+          {{ isLoading ? 'Signing in...' : 'Sign In' }}
+        </button>
+      </form>
+      <div class="extra-actions">
+        <a href="#" (click)="openForgotPassword($event)">Forgot password?</a>
+        <span>New here? <a routerLink="/auth/register">Create account</a></span>
+      </div>
+      <div class="divider"><span>Or</span></div>
+      <button type="button" class="otp-link w-100" (click)="loginWithOtp()">Use OTP to Login</button>
+      <div class="quick-start mt-4">
+        <h4>💡 Smart Login Tips</h4>
+        <ul>
+          <li>Keep your profile updated for better matches</li>
+          <li>Turn on alerts for faster interview calls</li>
+          <li>Use saved jobs to track priority applications</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,120 @@
+<section class="ed-page" [class.dark-ui]="themeService.isDarkMode()">
+  <div class="ed-split">
+    <div class="ed-left">
+      <div class="panel-header">
+        <h2 class="panel-title">Your Job Postings</h2>
+        <div class="panel-header-actions">
+          <span class="panel-sub" *ngIf="jobAnalytics">{{ jobAnalytics.openJobs }} open · {{ jobAnalytics.totalJobs }} total</span>
+          <a routerLink="/employer/post-job" class="btn-post">+ Post New Job</a>
+        </div>
+      </div>
+      <div class="card-stack" *ngIf="!isLoading && jobs.length > 0; else noJobs">
+        <div class="job-card" *ngFor="let job of jobs">
+          <div class="job-card-top">
+            <div class="job-card-logo">{{ (job.title || 'J')[0] }}</div>
+            <div class="job-card-info">
+              <h4>{{ job.title }}</h4>
+              <p class="company-name">{{ job.location }} · {{ job.jobType ? job.jobType.replace('_', ' ') : '' }} · {{ job.applicationCount || 0 }} applications</p>
+            </div>
+            <span class="status-badge" [class.status-open]="job.status === jobStatusEnum.OPEN"
+              [class.status-closed]="job.status === jobStatusEnum.CLOSED"
+              [class.status-filled]="job.status === jobStatusEnum.FILLED">
+              {{ job.status }}
+            </span>
+          </div>
+          <div class="job-card-footer">
+            <select class="status-select" [ngModel]="job.status" (ngModelChange)="updateStatus(job, $event)">
+              <option [ngValue]="jobStatusEnum.OPEN">OPEN</option>
+              <option [ngValue]="jobStatusEnum.CLOSED">CLOSED</option>
+              <option [ngValue]="jobStatusEnum.FILLED">FILLED</option>
+            </select>
+            <div class="card-actions">
+              <a class="btn-action btn-view" [routerLink]="['/employer/jobs', job.id, 'applicants']">Applicants</a>
+              <a class="btn-action btn-outline" [routerLink]="['/jobs', job.id]">View</a>
+              <button class="btn-action btn-outline" (click)="duplicateJob(job)">Duplicate</button>
+              <button class="btn-action btn-danger" (click)="deleteJob(job)">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-template #noJobs>
+        <div class="empty-state" *ngIf="!isLoading">
+          <span class="empty-icon">📝</span>
+          <p>No jobs posted yet. <a routerLink="/employer/post-job">Post your first job →</a></p>
+        </div>
+        <div class="loading-state" *ngIf="isLoading">Loading your jobs...</div>
+      </ng-template>
+      <div class="panel-header mt-section">
+        <h2 class="panel-title">Find Candidates</h2>
+        <span class="panel-sub">Search seekers by skill & experience</span>
+      </div>
+      <div class="search-bar-card">
+        <div class="search-inputs">
+          <input class="search-input" [(ngModel)]="seekerSearchSkills" placeholder="🔍 Skill or keyword" />
+          <input class="search-input search-input-sm" [(ngModel)]="seekerSearchMinExp" type="number" min="0" placeholder="Min exp" />
+          <input class="search-input search-input-sm" [(ngModel)]="seekerSearchMaxExp" type="number" min="0" placeholder="Max exp" />
+        </div>
+        <div class="search-btns">
+          <button class="btn-search" (click)="searchSeekers()">Search</button>
+          <button class="btn-clear" (click)="clearSearch()">Clear</button>
+        </div>
+      </div>
+      <div class="seeker-results" *ngIf="filteredSeekers.length > 0">
+        <div class="seeker-card" *ngFor="let s of filteredSeekers | slice:0:6">
+          <div class="seeker-avatar">{{ (s.name || 'S')[0] }}</div>
+          <div class="seeker-info">
+            <h4>{{ s.name }}</h4>
+            <p>{{ s.email }}</p>
+            <span>{{ s.location || 'N/A' }} · {{ s.totalExperience || 0 }} yrs · {{ s.currentStatus || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="empty-state" *ngIf="hasSearched && filteredSeekers.length === 0">
+        <span class="empty-icon">🔍</span>
+        <p>No matching candidates found.</p>
+      </div>
+    </div>
+    <aside class="ed-right">
+      <div class="right-header">
+        <h3>Hiring Dashboard</h3>
+        <p class="right-sub">Your recruitment overview</p>
+      </div>
+      <div class="stat-block" *ngIf="employerStats">
+        <div class="stat-row">
+          <span class="stat-label">Jobs Posted</span>
+          <strong class="stat-val">{{ employerStats.activeJobs }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Total Applications</span>
+          <strong class="stat-val">{{ employerStats.totalApplications }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">New Applications</span>
+          <strong class="stat-val text-success">{{ employerStats.newApplications }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Filled Positions</span>
+          <strong class="stat-val">{{ employerStats.filledPositions }}</strong>
+        </div>
+      </div>
+      <div class="analytics-block" *ngIf="jobAnalytics">
+        <h4 class="block-title">Jobs by Type</h4>
+        <div class="kv-row" *ngFor="let entry of (jobAnalytics.jobsByType | keyvalue)">
+          <span class="kv-key">{{ entry.key }}</span>
+          <strong class="kv-val">{{ entry.value }}</strong>
+        </div>
+      </div>
+      <div class="analytics-block" *ngIf="topLocationEntries.length > 0">
+        <h4 class="block-title">Top Hiring Locations</h4>
+        <div class="kv-row" *ngFor="let loc of topLocationEntries">
+          <span class="kv-key">📍 {{ loc[0] }}</span>
+          <strong class="kv-val">{{ loc[1] }}</strong>
+        </div>
+      </div>
+      <div class="activity-block" *ngIf="activitySummary">
+        <h4 class="block-title">Activity Snapshot</h4>
+        <p class="activity-text">{{ activitySummary }}</p>
+      </div>
+    </aside>
+  </div>
+</section>

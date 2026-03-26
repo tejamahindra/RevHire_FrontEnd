@@ -1,0 +1,89 @@
+<div class="coding-container">
+    <div class="camera-proctoring" *ngIf="!submissionFinished">
+        <div class="camera-preview">
+            <video #videoElement autoplay playsinline muted></video>
+            <div class="proctor-status" [class.active]="cameraActive">
+                <span class="status-dot"></span> {{ cameraActive ? 'Live Proctor' : 'Camera Off' }}
+            </div>
+        </div>
+    </div>
+    <div class="problem-details" *ngIf="problems.length > 0 && !submissionFinished">
+        <header class="problem-header">
+            <div class="header-main">
+                <h2>{{ currentProblem.title }}</h2>
+                <div class="progress-info">Challenge {{ currentProblemIndex + 1 }} of {{ problems.length }}</div>
+            </div>
+            <span class="difficulty-badge">{{ currentProblem.points }} Points</span>
+        </header>
+        <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="((currentProblemIndex + 1) / problems.length) * 100"></div>
+        </div>
+        <div class="description-section">
+            <div class="markdown-body" [innerHTML]="currentProblem.description"></div>
+        </div>
+        <div class="editor-section">
+            <div class="editor-header">
+                <span>Predict the Output</span>
+            </div>
+            <pre class="code-display"><code>{{ currentProblem.baseCode }}</code></pre>
+        </div>
+        <div class="options-section">
+            <div class="option-card" 
+                 *ngFor="let opt of ['A', 'B', 'C', 'D']" 
+                 [class.selected]="answers[currentProblem.id] === opt"
+                 (click)="selectOption(opt)">
+                <span class="option-label">{{ opt }}</span>
+                <span class="option-text">{{ getOptionValue(opt) }}</span>
+            </div>
+        </div>
+        <div class="problem-footer">
+            <div class="nav-btns">
+                <button class="btn-secondary" (click)="prevProblem()" [disabled]="currentProblemIndex === 0">Previous</button>
+                <button class="btn-primary" (click)="nextProblem()" *ngIf="currentProblemIndex < problems.length - 1">Next</button>
+                <button class="btn-submit" (click)="submitAssessment()" 
+                        *ngIf="currentProblemIndex === problems.length - 1" 
+                        [disabled]="submitting || !isAllAnswered()">
+                    {{ submitting ? 'Submitting...' : 'Finish Assessment' }}
+                </button>
+            </div>
+            <button class="btn-text" (click)="goBack()">Exit Assessment</button>
+        </div>
+        <div class="submit-warning" *ngIf="currentProblemIndex === problems.length - 1 && !isAllAnswered()">
+            Please answer all challenges before finishing. ({{ answeredCount }}/{{ problems.length }})
+        </div>
+    </div>
+    <div class="loading" *ngIf="problems.length === 0 && !submissionFinished">
+        <p>Loading coding challenges...</p>
+        <button (click)="goBack()">Go Back</button>
+    </div>
+    <div class="submission-result" *ngIf="submissionFinished">
+        <div class="result-card" [class.passed]="passed">
+            <div class="success-icon" *ngIf="passed"><i class="fas fa-check-circle"></i></div>
+            <div class="fail-icon" *ngIf="!passed"><i class="fas fa-times-circle"></i></div>
+            <h2>Assessment Results</h2>
+            <div class="score-summary">
+                <div class="score-main">
+                    <span class="score-val">{{ finalScore }}</span>
+                    <span class="score-label">Points Earned</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-val">{{ correctCount }}/{{ totalQuestions }}</div>
+                        <div class="stat-label">Correct</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val">{{ percentage | number:'1.0-0' }}%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+            <div class="result-message" [class.pass]="passed" [class.fail]="!passed">
+                {{ passed ? 'Mastery Confirmed! Level Unlocked.' : 'Keep Practicing. 70% required to pass.' }}
+            </div>
+            <div class="actions">
+                <button class="btn-primary" (click)="goBack()">Continue to Dashboard</button>
+                <button class="btn-secondary" (click)="retryAssessment()" *ngIf="!passed">Try Again</button>
+            </div>
+        </div>
+    </div>
+</div>

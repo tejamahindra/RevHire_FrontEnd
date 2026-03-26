@@ -1,0 +1,149 @@
+<section class="sd-page" [class.dark-ui]="themeService.isDarkMode()">
+  <div class="sd-split">
+    <div class="sd-left">
+      <div class="panel-header">
+        <h2 class="panel-title">My Applications</h2>
+        <span class="panel-sub">{{ applications.length }} total · {{ appliedCount }} applied</span>
+      </div>
+      <div class="card-stack" *ngIf="applications.length > 0; else noApps">
+        <div class="job-card" *ngFor="let app of applications | slice:0:6">
+          <div class="job-card-top">
+            <div class="job-card-logo" style="overflow:hidden;padding:0;">
+              <img [src]="getEmployerPhoto({companyName: app.companyName, employerId: app.employerId, employerProfileImage: app.employerProfileImage})"
+                   alt="Company logo"
+                   style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />
+            </div>
+            <div class="job-card-info">
+              <h4>{{ app.jobTitle || 'Job Role' }}</h4>
+              <p class="company-name">Applied {{ app.appliedAt | date:'mediumDate' }}</p>
+            </div>
+            <span class="status-badge" [class.status-applied]="app.status === appStatusEnum.APPLIED"
+              [class.status-review]="app.status === appStatusEnum.UNDER_REVIEW"
+              [class.status-shortlisted]="app.status === appStatusEnum.SHORTLISTED"
+              [class.status-rejected]="app.status === appStatusEnum.REJECTED"
+              [class.status-withdrawn]="app.status === appStatusEnum.WITHDRAWN">
+              {{ app.status | titlecase }}
+            </span>
+          </div>
+          <div class="job-card-footer">
+            <span class="meta-tag">📅 {{ app.appliedAt | date:'shortDate' }}</span>
+            <div class="card-actions">
+              <button class="btn-timeline" (click)="viewApplicationTimeline(app)">Timeline</button>
+              <button class="btn-withdraw" *ngIf="app.status !== appStatusEnum.WITHDRAWN && app.status !== appStatusEnum.REJECTED"
+                (click)="withdrawApplication(app)">Withdraw</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-template #noApps>
+        <div class="empty-state">
+          <span class="empty-icon">📋</span>
+          <p>No applications yet. <a routerLink="/jobs">Browse Jobs →</a></p>
+        </div>
+      </ng-template>
+      <div class="panel-header mt-section" *ngIf="recommendedJobs.length > 0">
+        <h2 class="panel-title">Recommended For You</h2>
+        <span class="panel-sub">Based on your skills & preferences</span>
+      </div>
+      <div class="card-stack" *ngIf="recommendedJobs.length > 0">
+        <a class="job-card job-reco" [routerLink]="['/jobs', reco.job.id]" *ngFor="let reco of recommendedJobs | slice:0:4">
+          <div class="job-card-top">
+            <div class="job-card-logo reco-logo" style="overflow:hidden;padding:0;">
+              <img [src]="getEmployerPhoto(reco.job)"
+                   alt="{{ reco.job.companyName }}"
+                   style="width:100%;height:100%;object-fit:cover;border-radius:inherit;" />
+            </div>
+            <div class="job-card-info">
+              <h4>{{ reco.job.title }}</h4>
+              <p class="company-name">{{ reco.job.companyName }} · {{ reco.job.location }}</p>
+            </div>
+            <span class="match-badge">{{ reco.score }}% Match</span>
+          </div>
+          <div class="job-card-footer">
+            <span class="meta-tag">{{ reco.job.jobType ? reco.job.jobType.replace('_', ' ') : '' }}</span>
+            <span class="meta-tag">₹{{ reco.job.minSalary | number }} – {{ reco.job.maxSalary | number }}</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <aside class="sd-right">
+      <div class="right-header">
+        <h3>Your Dashboard</h3>
+        <p class="right-sub">Track your job search progress</p>
+      </div>
+      <div class="stat-block">
+        <div class="stat-row">
+          <span class="stat-label">Applications Sent</span>
+          <strong class="stat-val">{{ appliedCount }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Under Review</span>
+          <strong class="stat-val">{{ viewedCount }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Shortlisted</span>
+          <strong class="stat-val text-success">{{ shortlistedCount }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Rejected</span>
+          <strong class="stat-val text-danger">{{ rejectedCount }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Recommended Jobs</span>
+          <strong class="stat-val">{{ recommendedJobs.length }}</strong>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Active Applications</span>
+          <strong class="stat-val">{{ activeApplicationsCount }}</strong>
+        </div>
+      </div>
+      <div class="active-apps-block" *ngIf="applications.length > 0">
+        <h4 class="block-title">Active Applications</h4>
+        <div class="active-app-item" *ngFor="let app of applications | slice:0:3">
+          <div class="active-app-info">
+            <span class="active-app-title">{{ app.jobTitle || 'Role' }}</span>
+            <span class="active-app-date">{{ app.appliedAt | date:'MMM d' }}</span>
+          </div>
+          <div class="active-app-meta">
+            <span class="mini-status" [class.review]="app.status === appStatusEnum.UNDER_REVIEW"
+              [class.shortlisted]="app.status === appStatusEnum.SHORTLISTED"
+              [class.rejected]="app.status === appStatusEnum.REJECTED">
+              {{ app.status | titlecase }}
+            </span>
+            <button class="view-btn" (click)="viewApplicationTimeline(app)">View Status</button>
+          </div>
+        </div>
+      </div>
+      <div class="notif-block" *ngIf="notifications.length > 0">
+        <div class="block-title-row">
+          <h4 class="block-title">Notifications</h4>
+          <button class="mark-read-btn" *ngIf="unreadCount > 0" (click)="markAllNotificationsRead()">Mark all read</button>
+        </div>
+        <div class="notif-item" [class.unread]="!n.isRead" *ngFor="let n of notifications | slice:0:3">
+          <p>{{ n.message }}</p>
+          <div class="notif-actions">
+            <span>{{ n.createdAt | date:'shortTime' }}</span>
+            <button *ngIf="!n.isRead" (click)="markNotificationRead(n)">Mark read</button>
+            <button (click)="deleteNotification(n)">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="caught-up" *ngIf="notifications.length === 0">✅ You are all caught up!</div>
+      <div class="alert-prefs-block">
+        <h4 class="block-title">Alert Preferences</h4>
+        <div class="pref-row">
+          <label class="pref-toggle">
+            <input type="checkbox" id="emailAlerts" [(ngModel)]="emailAlerts" (change)="saveAlertPreferences()" />
+            <span class="pref-label">📧 Email Alerts</span>
+          </label>
+        </div>
+        <div class="pref-row">
+          <label class="pref-toggle">
+            <input type="checkbox" id="pushAlerts" [(ngModel)]="pushAlerts" (change)="saveAlertPreferences()" />
+            <span class="pref-label">🔔 Push Notifications</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+<div class="exam-container">
+    <div class="camera-proctoring" *ngIf="!examFinished">
+        <div class="camera-preview">
+            <video #videoElement autoplay playsinline muted></video>
+            <div class="proctor-status" [class.active]="cameraActive">
+                <span class="status-dot"></span> {{ cameraActive ? 'Live Proctor' : 'Camera Off' }}
+            </div>
+        </div>
+    </div>
+    <div class="exam-card" *ngIf="!examFinished && questions.length > 0">
+        <div class="exam-header">
+            <div class="exam-title">
+                <h2>{{ techName }} Certification</h2>
+                <span class="timer" [class.warning]="timeLeft < 60">{{ formatTime(timeLeft) }}</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" [style.width.%]="(currentIndex + 1) * 100 / questions.length"></div>
+            </div>
+        </div>
+        <div class="question-section" *ngIf="questions[currentIndex]">
+            <div class="question-content">
+                <h3 class="question-text" *ngIf="questions[currentIndex].questionType !== 'PSEUDO_CODE'">
+                    {{ questions[currentIndex].questionText }}
+                </h3>
+                <div class="pseudo-code-container" *ngIf="questions[currentIndex].questionType === 'PSEUDO_CODE'">
+                    <p class="pseudo-header">Analyze the following code:</p>
+                    <pre class="pseudo-code"><code>{{ questions[currentIndex].questionText }}</code></pre>
+                </div>
+            </div>
+            <div class="options-grid">
+                <div class="option-card" [class.selected]="answers[questions[currentIndex].id] === 'A'"
+                    (click)="selectAnswer('A')">
+                    <span class="option-label">A</span>
+                    <span class="option-text">{{ questions[currentIndex].optionA }}</span>
+                </div>
+                <div class="option-card" [class.selected]="answers[questions[currentIndex].id] === 'B'"
+                    (click)="selectAnswer('B')">
+                    <span class="option-label">B</span>
+                    <span class="option-text">{{ questions[currentIndex].optionB }}</span>
+                </div>
+                <div class="option-card" [class.selected]="answers[questions[currentIndex].id] === 'C'"
+                    (click)="selectAnswer('C')">
+                    <span class="option-label">C</span>
+                    <span class="option-text">{{ questions[currentIndex].optionC }}</span>
+                </div>
+                <div class="option-card" [class.selected]="answers[questions[currentIndex].id] === 'D'"
+                    (click)="selectAnswer('D')">
+                    <span class="option-label">D</span>
+                    <span class="option-text">{{ questions[currentIndex].optionD }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="exam-footer">
+            <button class="btn-prev" (click)="prevQuestion()" [disabled]="currentIndex === 0">Previous</button>
+            <span>Question {{ currentIndex + 1 }} of {{ questions.length }}</span>
+            <button class="btn-next" (click)="nextQuestion()" *ngIf="currentIndex < questions.length - 1">Next</button>
+            <button class="btn-submit" (click)="submitExam()" *ngIf="currentIndex === questions.length - 1"
+                [disabled]="submitting">{{ submitting ? 'Submitting...' : 'Finish Exam' }}</button>
+        </div>
+        <div class="submit-error" *ngIf="submitError">
+            {{ submitError }}
+        </div>
+    </div>
+    <div class="exam-result" *ngIf="examFinished">
+        <div class="result-card">
+            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+            <h2>Exam Submitted</h2>
+            <div class="final-score-display">
+                <span class="score-label">Points Earned:</span>
+                <span class="score-value">{{ finalScore }}</span>
+            </div>
+            <div class="result-stats">
+                <p>Correct: {{ correctCount }} / {{ totalQuestions }}</p>
+                <p>Percentage: {{ percentage | number:'1.0-1' }}%</p>
+                <p class="result-status" [class.pass]="passed" [class.fail]="!passed">
+                    Status: {{ passed ? 'Passed' : 'Failed' }}
+                </p>
+            </div>
+            <div class="result-actions">
+                <button class="btn-secondary" (click)="retryExam()">Retry Exam</button>
+                <button class="btn-primary" (click)="goBack()">Back to Dashboard</button>
+            </div>
+        </div>
+    </div>
+</div>

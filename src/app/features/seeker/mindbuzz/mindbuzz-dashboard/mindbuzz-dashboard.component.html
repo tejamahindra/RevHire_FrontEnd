@@ -1,0 +1,144 @@
+<div class="mindbuzz-container">
+  <header class="mindbuzz-header">
+    <h1>MindBuzzer: Level Up Your Career</h1>
+    <p>Assess your skills, earn ranks, and standout to employers.</p>
+  </header>
+  <div class="user-ranking-summary" *ngIf="userRanking">
+    <div class="ranking-card">
+      <div class="rank-badge" [ngClass]="userRanking.mindBuzzRank.toLowerCase()">
+        {{ userRanking.mindBuzzRank }}
+      </div>
+      <div class="ranking-info">
+        <h3>Current Score: {{ userRanking.totalScore }}</h3>
+        <p>Keep assessing to reach the next level!</p>
+      </div>
+    </div>
+  </div>
+  <div class="tech-selection">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+      <h2>Select a Technology to Start</h2>
+      <div class="level-selector d-flex align-items-center gap-3">
+        <span class="small fw-bold text-secondary ps-2">Difficulty Level:</span>
+        <div class="btn-group btn-group-sm" role="group">
+          <input type="radio" class="btn-check" name="levelOptions" id="level1" [value]="1" [(ngModel)]="selectedLevel">
+          <label class="btn btn-level" for="level1">Level 1</label>
+          <input type="radio" class="btn-check" name="levelOptions" id="level2" [value]="2" [(ngModel)]="selectedLevel">
+          <label class="btn btn-level" for="level2">Level 2</label>
+          <input type="radio" class="btn-check" name="levelOptions" id="level3" [value]="3" [(ngModel)]="selectedLevel">
+          <label class="btn btn-level" for="level3">Level 3</label>
+        </div>
+      </div>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card" *ngFor="let tech of technologies" (click)="selectTech(tech)">
+        <div class="tech-icon">
+          <i class="fas fa-code"></i>
+        </div>
+        <div class="tech-details">
+          <h3>{{ tech.name }}</h3>
+          <p>{{ tech.description }}</p>
+        </div>
+        <div class="tech-actions">
+          <button class="btn-quiz" 
+                  [disabled]="!isLevelUnlocked(tech.id, selectedLevel)"
+                  [title]="!isLevelUnlocked(tech.id, selectedLevel) ? 'Clear the previous level to unlock' : ''"
+                  (click)="startQuiz(tech); $event.stopPropagation()">Quiz</button>
+          <button class="btn-exam" 
+                  [disabled]="!isLevelUnlocked(tech.id, selectedLevel)"
+                  [title]="!isLevelUnlocked(tech.id, selectedLevel) ? 'Clear the previous level to unlock' : ''"
+                  (click)="startExam(tech); $event.stopPropagation()">Exam</button>
+          <button class="btn-coding" 
+                  *ngIf="isCodingAllowed(tech)" 
+                  [disabled]="!isLevelUnlocked(tech.id, selectedLevel)"
+                  [title]="!isLevelUnlocked(tech.id, selectedLevel) ? 'Clear the previous level to unlock' : ''"
+                  (click)="startCoding(tech); $event.stopPropagation()">Coding</button>
+        </div>
+        <div class="lock-overlay" *ngIf="!isLevelUnlocked(tech.id, selectedLevel)">
+          <i class="fas fa-lock"></i>
+          <span>Clear L{{selectedLevel - 1}} to unlock</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="history-section mt-5">
+    <h2>Recent Attempts</h2>
+    <div class="history-grid">
+      <div class="history-card">
+        <h3>Quiz Attempts</h3>
+        <table class="history-table" *ngIf="quizHistory.length > 0">
+          <thead>
+            <tr>
+              <th>Technology</th>
+              <th>Level</th>
+              <th>Score</th>
+              <th>Percent</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let q of quizHistory">
+              <td>{{ q.technologyName }}</td>
+              <td>{{ q.level || '-' }}</td>
+              <td>{{ q.score }}</td>
+              <td>{{ q.percentage | number:'1.0-2' }}%</td>
+              <td [class.pass]="q.passed" [class.fail]="!q.passed">{{ q.passed ? 'Passed' : 'Failed' }}</td>
+              <td>{{ q.completedAt | date:'medium' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="quizHistory.length === 0" class="text-muted">No quiz attempts yet.</p>
+      </div>
+      <div class="history-card">
+        <h3>Exam Attempts</h3>
+        <table class="history-table" *ngIf="examHistory.length > 0">
+          <thead>
+            <tr>
+              <th>Technology</th>
+              <th>Score</th>
+              <th>Percent</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of examHistory">
+              <td>{{ e.technologyName }}</td>
+              <td>{{ e.score }}</td>
+              <td>{{ e.percentage | number:'1.0-2' }}%</td>
+              <td [class.pass]="e.passed" [class.fail]="!e.passed">{{ e.passed ? 'Passed' : 'Failed' }}</td>
+              <td>{{ e.completedAt | date:'medium' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="examHistory.length === 0" class="text-muted">No exam attempts yet.</p>
+      </div>
+      <div class="history-card coding-history-card">
+        <h3>Coding Attempts</h3>
+        <table class="history-table" *ngIf="codingHistory.length > 0">
+          <thead>
+            <tr>
+              <th>Technology</th>
+              <th>Level</th>
+              <th>Problem</th>
+              <th>Score</th>
+              <th>Result</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of codingHistory">
+              <td>{{ c.technologyName }}</td>
+              <td>{{ c.level }}</td>
+              <td>{{ c.problemTitle }}</td>
+              <td>{{ c.scoreEarned }}</td>
+              <td [class.pass]="c.result === 'PASS'" [class.fail]="c.result !== 'PASS'">{{ c.result }}</td>
+              <td>{{ c.submittedAt | date:'medium' }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p *ngIf="codingHistory.length === 0" class="text-muted">No coding attempts yet.</p>
+      </div>
+    </div>
+  </div>
+</div>

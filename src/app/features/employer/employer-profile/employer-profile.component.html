@@ -1,0 +1,287 @@
+<div class="container py-4 py-md-5 transition-colors" style="max-width: 900px;"
+    [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-1">
+                    <h2 class="display-6 fw-bold mb-0">Company Profile</h2>
+                    <span *ngIf="verificationDetail" class="badge rounded-pill px-3 py-2" [ngClass]="getStatusBadgeClass()">
+                        <i *ngIf="verificationDetail.verificationStatus === VerificationStatus.CERTIFIED" class="bi bi-patch-check-fill me-1"></i>
+                        <i *ngIf="verificationDetail.verificationStatus === VerificationStatus.VERIFIED" class="bi bi-check-circle-fill me-1"></i>
+                        {{ getStatusText() }}
+                    </span>
+                </div>
+                <p class="text-secondary mb-0">Manage your company information and employer details.</p>
+            </div>
+        </div>
+    <div *ngIf="isLoading" class="d-flex justify-content-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    <div *ngIf="!isLoading && profile" class="d-flex flex-column gap-4">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden" [class.bg-dark]="themeService.isDarkMode()"
+            [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()"
+            [class.text-white]="themeService.isDarkMode()">
+            <div class="card-header bg-transparent border-bottom p-4 d-flex justify-content-between align-items-center"
+                [class.border-secondary]="themeService.isDarkMode()">
+                <h3 class="h5 fw-bold mb-0">Contact Information</h3>
+                <div *ngIf="!authService.isAdmin()" class="d-flex align-items-center gap-3">
+                    <button (click)="changePassword()"
+                        class="btn btn-link text-secondary text-decoration-none p-0 fw-medium small">
+                        Change Password
+                    </button>
+                    <button (click)="toggleEdit()"
+                        class="btn btn-link text-primary text-decoration-none p-0 fw-medium small">
+                        {{ isEditing ? 'Cancel' : 'Edit Profile' }}
+                    </button>
+                </div>
+            </div>
+            <div *ngIf="!isEditing" class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center gap-4 mb-4 pb-3 border-bottom" [class.border-secondary]="themeService.isDarkMode()">
+                    <img [src]="profilePhotoUrl || 'assets/default-avatar.png'" alt="Profile photo"
+                        style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #10B981;" />
+                    <div>
+                        <p class="fw-bold mb-0 fs-6">{{ profile.name }}</p>
+                        <p class="text-secondary small mb-0">{{ profile.email }}</p>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Full Name</p>
+                        <p class="mb-0 fs-6">{{ profile.name }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Email Address</p>
+                        <p class="mb-0 fs-6">{{ profile.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Phone Number</p>
+                        <p class="mb-0 fs-6">{{ profile.phone || 'Not provided' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Location</p>
+                        <p class="mb-0 fs-6">{{ profile.location || 'Not provided' }}</p>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="isEditing" class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center gap-4 mb-4">
+                    <img [src]="profilePhotoUrl || 'assets/default-avatar.png'" alt="Profile photo"
+                        style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #10B981;" />
+                    <div *ngIf="!authService.isAdmin()">
+                        <p class="fw-semibold mb-1 small">Company / Profile Photo</p>
+                        <label for="employer-photo-upload" class="btn btn-sm btn-outline-success rounded-pill" style="cursor:pointer;">
+                            📷 Upload Photo
+                            <input id="employer-photo-upload" type="file" accept="image/*" class="d-none" (change)="onPhotoSelected($event)" />
+                        </label>
+                        <p class="text-secondary small mb-0 mt-1">JPG, PNG up to 2MB. Shown on job listings.</p>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Full Name</label>
+                        <input type="text" [(ngModel)]="editData.name" class="form-control"
+                            [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Phone Number</label>
+                        <input type="text" [(ngModel)]="editData.phone" class="form-control"
+                            [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Location</label>
+                        <input type="text" [(ngModel)]="editData.location" class="form-control"
+                            [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden" [class.bg-dark]="themeService.isDarkMode()"
+            [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()"
+            [class.text-white]="themeService.isDarkMode()">
+            <div class="card-header bg-transparent border-bottom p-4"
+                [class.border-secondary]="themeService.isDarkMode()">
+                <h3 class="h5 fw-bold mb-0">Company Information</h3>
+            </div>
+            <div *ngIf="!isEditing" class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom"
+                    [class.border-secondary]="themeService.isDarkMode()">
+                    <img [src]="getCompanyLogoUrl()" (error)="onCompanyLogoError($event)"
+                        [alt]="getDisplayCompanyName() + ' logo'" class="rounded-3 border"
+                        [class.border-secondary]="themeService.isDarkMode()"
+                        style="width: 64px; height: 64px; object-fit: cover;" />
+                    <div>
+                        <p class="small text-secondary fw-medium mb-1">Company</p>
+                        <div class="d-flex align-items-center gap-2">
+                            <p class="mb-0 fw-semibold">{{ getDisplayCompanyName() }}</p>
+                            <span *ngIf="verificationDetail" class="badge rounded-pill small" [ngClass]="getStatusBadgeClass()" style="font-size: 0.65rem;">
+                                {{ getStatusText() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Company Name</p>
+                        <p class="mb-0 fs-6">{{ profile.companyName || 'Not provided' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Industry</p>
+                        <p class="mb-0 fs-6">{{ profile.industry || 'Not provided' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Company Size</p>
+                        <p class="mb-0 fs-6">{{ profile.companySize || 'Not provided' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="small text-secondary fw-medium mb-1">Website</p>
+                        <p class="mb-0 fs-6">
+                            <a *ngIf="getWebsiteUrl() as site" [href]="site" target="_blank" rel="noopener noreferrer"
+                                class="text-primary text-decoration-none small">{{ site }}</a>
+                            <span *ngIf="!getWebsiteUrl()">Not provided</span>
+                        </p>
+                    </div>
+                    <div class="col-12">
+                        <p class="small text-secondary fw-medium mb-1">Description</p>
+                        <p class="mb-0 fs-6" style="white-space: pre-wrap;">{{ profile.description || 'Not provided' }}</p>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="isEditing" class="card-body p-4 p-md-5">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Company Name</label>
+                        <input type="text" [(ngModel)]="editData.companyName" class="form-control"
+                            [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Industry</label>
+                        <input type="text" [(ngModel)]="editData.industry" class="form-control"
+                            [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Company Size</label>
+                        <select [(ngModel)]="editData.companySize" class="form-select"
+                            [class.bg-dark]="themeService.isDarkMode()" [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()">
+                            <option value="">Select size...</option>
+                            <option value="1-10">1–10 employees</option>
+                            <option value="11-50">11–50 employees</option>
+                            <option value="51-200">51–200 employees</option>
+                            <option value="201-500">201–500 employees</option>
+                            <option value="500+">500+ employees</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-medium">Website</label>
+                        <input type="url" [(ngModel)]="editData.website" class="form-control"
+                            placeholder="https://example.com" [class.bg-dark]="themeService.isDarkMode()"
+                            [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-medium">Company Description</label>
+                        <textarea [(ngModel)]="editData.description" class="form-control" rows="4"
+                            placeholder="Brief company overview..." [class.bg-dark]="themeService.isDarkMode()"
+                            [class.text-white]="themeService.isDarkMode()"
+                            [class.border-secondary]="themeService.isDarkMode()"></textarea>
+                    </div>
+                    <div *ngIf="!authService.isAdmin()" class="col-12 d-flex justify-content-end mt-4 pt-3 border-top"
+                        [class.border-secondary]="themeService.isDarkMode()">
+                        <button (click)="saveProfile()" class="btn btn-primary px-4 rounded-3">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4" [class.bg-dark]="themeService.isDarkMode()"
+            [class.border]="themeService.isDarkMode()" [class.border-secondary]="themeService.isDarkMode()"
+            [class.text-white]="themeService.isDarkMode()">
+            <div class="card-header bg-transparent border-bottom p-4 d-flex justify-content-between align-items-center"
+                [class.border-secondary]="themeService.isDarkMode()">
+                <div class="d-flex align-items-center gap-2">
+                    <h3 class="h5 fw-bold mb-0">Account Verification</h3>
+                    <span *ngIf="verificationDetail" class="badge rounded-pill px-3 py-2" [ngClass]="getStatusBadgeClass()">
+                        {{ getStatusText() }}
+                    </span>
+                    <span *ngIf="!verificationDetail" class="badge bg-secondary rounded-pill px-3 py-2">Not Verified</span>
+                </div>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <div *ngIf="verificationDetail?.verificationStatus === 'VERIFIED'" class="text-center py-4">
+                    <div class="display-4 text-success mb-3">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h4 class="fw-bold text-success">Account Verified</h4>
+                    <p class="text-secondary">Your business identity is confirmed. You now have a standard verification badge.</p>
+                </div>
+                <div *ngIf="verificationDetail?.verificationStatus === 'CERTIFIED'" class="text-center py-4">
+                    <div class="display-4 text-warning mb-3">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <h4 class="fw-bold text-primary">Premium Certified</h4>
+                    <p class="text-secondary font-italic">Congratulations! Your company has achieved the highest level of trust on RevHire. Enjoy priority listing and the exclusive premium mark.</p>
+                </div>
+                <div *ngIf="verificationDetail?.verificationStatus !== 'VERIFIED' && verificationDetail?.verificationStatus !== 'CERTIFIED'">
+                    <div *ngIf="verificationDetail?.verificationStatus === 'REJECTED'" class="alert alert-danger mb-4">
+                        <h6 class="fw-bold mb-1">Verification Rejected</h6>
+                        <p class="small mb-0">Your documents were not approved. Please review the requirements and re-upload the correct documents.</p>
+                    </div>
+                    <div *ngIf="verificationDetail?.verificationStatus === 'PENDING' || verificationDetail?.verificationStatus === 'IN_REVIEW'" class="alert alert-info border-0 mb-4" [class.bg-opacity-10]="!themeService.isDarkMode()">
+                        <h6 class="fw-bold mb-1">Status: {{ getStatusText() }}</h6>
+                        <p class="small mb-0">Our team is currently reviewing your documents. This typically takes 24-48 hours.</p>
+                    </div>
+                    <div *ngIf="!verificationDetail || verificationDetail.verificationStatus === 'NOT_VERIFIED' || verificationDetail.verificationStatus === 'REJECTED'">
+                        <p class="text-secondary mb-4">Protect the integrity of RevHire. Upload official documents to verify your company's identity.</p>
+                        <div class="row g-4">
+                            <div *ngFor="let type of docTypes" class="col-md-6">
+                                <div class="p-3 border rounded-3 h-100" [class.border-secondary]="themeService.isDarkMode()" [class.bg-dark]="themeService.isDarkMode()">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="fw-bold mb-0">{{ getDocTypeLabel(type) }}</h6>
+                                        <span *ngIf="selectedFiles.length > 0 && selectedFiles[0].type === type" class="text-success small">Selected</span>
+                                    </div>
+                                    <p class="small text-secondary mb-3">Official {{ getDocTypeLabel(type) }} documentation (PDF/JPG/PNG).</p>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <label [for]="'doc-upload-' + type" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            Select File
+                                            <input [id]="'doc-upload-' + type" type="file" class="d-none" accept=".pdf,.png,.jpg,.jpeg" (change)="onDocSelected($event, type)">
+                                        </label>
+                                        <button *ngIf="selectedFiles.length > 0 && selectedFiles[0].type === type" (click)="removeSelectedFile(type)" class="btn btn-sm btn-link text-danger p-0 text-decoration-none">Remove</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-top" [class.border-secondary]="themeService.isDarkMode()">
+                            <h6 class="small fw-bold mb-3">Summary of selected documents:</h6>
+                            <ul class="list-unstyled mb-4">
+                                <li *ngFor="let item of selectedFiles" class="small text-secondary mb-1">
+                                    <span class="text-success">✓</span> {{ getDocTypeLabel(item.type) }}: {{ item.file.name }} ({{ (item.file.size / 1024 / 1024).toFixed(2) }} MB)
+                                </li>
+                                <li *ngIf="selectedFiles.length === 0" class="small text-secondary italic">No documents selected yet.</li>
+                            </ul>
+                            <button (click)="submitVerification()" [disabled]="selectedFiles.length === 0 || isUploadingDocs" class="btn btn-success px-4 rounded-3 d-flex align-items-center gap-2">
+                                <span *ngIf="isUploadingDocs" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                {{ isUploadingDocs ? 'Uploading...' : 'Submit for Verification' }}
+                            </button>
+                        </div>
+                    </div>
+                    <div *ngIf="verificationDetail && (verificationDetail.verificationStatus !== 'NOT_VERIFIED')" class="mt-4">
+                        <h6 class="fw-bold mb-3 small">Submitted Documents</h6>
+                        <div class="row g-3">
+                            <div *ngFor="let doc of verificationDetail.documents" class="col-sm-4">
+                                <div class="p-2 border rounded-3 position-relative" [class.border-secondary]="themeService.isDarkMode()">
+                                    <div class="small fw-semibold truncate mb-1">{{ getDocTypeLabel(doc.documentType) }}</div>
+                                    <button (click)="viewDocument(doc.documentUrl)" class="btn btn-xs btn-link p-0 text-primary small text-decoration-none">View Document ↗</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

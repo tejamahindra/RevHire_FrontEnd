@@ -1,0 +1,46 @@
+<div class="ai-assistant-wrapper" [class.dark-mode]="themeService.isDarkMode()">
+    <button class="chat-bubble shadow-lg border-0" (click)="toggleChat()" [title]="isOpen ? 'Close Assistant' : 'Chat with TinyLlama'">
+        <svg *ngIf="!isOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <svg *ngIf="isOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+    </button>
+    <div class="chat-window shadow-xl border overflow-hidden" *ngIf="isOpen">
+        <div class="chat-header d-flex justify-content-between align-items-center bg-primary text-white p-3">
+            <div class="d-flex align-items-center gap-2">
+                <div class="ai-avatar bg-white text-primary rounded-circle d-flex align-items-center justify-content-center">
+                    <small class="fw-bold">TL</small>
+                </div>
+                <h6 class="mb-0">TinyLlama AI</h6>
+            </div>
+            <button class="btn btn-sm btn-link text-white p-0 border-0" (click)="toggleChat()">
+                <small>Hide</small>
+            </button>
+        </div>
+        <div class="chat-body p-3 overflow-auto" #scrollContainer>
+            <div *ngFor="let msg of messages" class="message-row mb-3 d-flex" [class.user-row]="msg.sender === 'user'">
+                <div class="message-bubble p-2 rounded-3" [class.ai-bubble]="msg.sender === 'ai'" [class.user-bubble]="msg.sender === 'user'">
+                    <p class="mb-0 small">{{ msg.text }}</p>
+                    <small class="msg-time opacity-75">{{ msg.timestamp | date:'shortTime' }}</small>
+                </div>
+            </div>
+            <div *ngIf="isLoading" class="ai-typing mb-3">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+        </div>
+        <div class="chat-footer p-2 border-top bg-light">
+            <div class="input-group input-group-sm">
+                <input type="text" class="form-control border-0 bg-white" placeholder="Type your message..." 
+                       [(ngModel)]="userInput" (keyup.enter)="sendMessage()" [disabled]="isLoading">
+                <button class="btn btn-primary px-3" (click)="sendMessage()" [disabled]="isLoading || !userInput.trim()">
+                    Send
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

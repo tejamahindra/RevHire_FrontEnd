@@ -1,0 +1,148 @@
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.module-shell {
+  width: 100%;
+  min-height: calc(100vh - 140px);
+  border: 1px solid #a7f3d0;
+  border-radius: 24px;
+  padding: clamp(1rem, 2.3vw, 2rem);
+  background:
+    radial-gradient(circle at 10% 8%, rgba(6, 95, 70, 0.10), transparent 35%),
+    radial-gradient(circle at 90% 92%, rgba(16, 185, 129, 0.08), transparent 34%),
+    linear-gradient(160deg, #f0fdf4 0%, #ecfdf5 48%, #d1fae5 100%);
+  box-shadow: 0 20px 36px rgba(15, 23, 42, 0.08);
+}
+.module-head {
+  margin-bottom: 1rem;
+}
+.module-head h2 {
+  margin: 0.4rem 0 0.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.module-head p {
+  margin: 0;
+  color: #334155;
+  max-width: 80ch;
+}
+.chip {
+  display: inline-block;
+  background: #d1fae5;
+  color: #065F46;
+  border: 1px solid #6ee7b7;
+  border-radius: 999px;
+  padding: 0.26rem 0.76rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.quick-filters {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.62rem;
+}
+.quick-filters a {
+  text-decoration: none;
+  border: 1px solid #a7f3d0;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 0.62rem 0.7rem;
+  text-align: center;
+  color: #065F46;
+  font-weight: 700;
+  font-size: 0.82rem;
+  transition: background 200ms ease, color 200ms ease;
+}
+.quick-filters a:hover {
+  background: #065F46;
+  color: #ffffff;
+}
+.preview {
+  margin-top: 1.05rem;
+}
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.view-all {
+  text-decoration: none;
+  color: #065F46;
+  font-weight: 800;
+}
+.cards {
+  margin-top: 0.78rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.7rem;
+}
+.job-card {
+  text-decoration: none;
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 0.85rem;
+  color: #0f172a;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.job-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(6, 95, 70, 0.12);
+  border-color: #065F46;
+}
+.job-card h4 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+.job-card p {
+  margin: 0.35rem 0;
+  color: #334155;
+  font-size: 0.84rem;
+}
+.job-card small {
+  color: #64748b;
+}
+.empty {
+  margin-top: 0.7rem;
+  border: 1px dashed #6ee7b7;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 0.9rem;
+  color: #475569;
+}
+:host-context(body.dark-mode) .module-shell {
+  border-color: #065F46;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(6, 95, 70, 0.18), transparent 35%),
+    radial-gradient(circle at 88% 88%, rgba(16, 185, 129, 0.12), transparent 35%),
+    linear-gradient(160deg, #0d1f15 0%, #0f2a1a 50%, #052e16 100%);
+  box-shadow: 0 22px 40px rgba(2, 6, 23, 0.45);
+}
+:host-context(body.dark-mode) .module-head p {
+  color: #86efac;
+}
+:host-context(body.dark-mode) .chip {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+:host-context(body.dark-mode) .quick-filters a,
+:host-context(body.dark-mode) .job-card,
+:host-context(body.dark-mode) .empty {
+  background: #052e16;
+  border-color: #065F46;
+  color: #a7f3d0;
+}
+:host-context(body.dark-mode) .job-card p,
+:host-context(body.dark-mode) .job-card small,
+:host-context(body.dark-mode) .empty {
+  color: #6ee7b7;
+}
+:host-context(body.dark-mode) .view-all {
+  color: #34d399;
+}

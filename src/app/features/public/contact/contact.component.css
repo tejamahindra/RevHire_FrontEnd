@@ -1,0 +1,82 @@
+:host {
+  display: block;
+}
+.legal-shell {
+  padding: 2.5rem 1.5rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.legal-shell h2 {
+  margin: 0 0 1rem;
+  font-weight: 800;
+  color: var(--rv-text) !important;
+  font-size: 2.25rem;
+  letter-spacing: -0.02em;
+  opacity: 1 !important;
+  display: block !important;
+}
+.legal-shell .lead-text {
+  margin: 0 0 2rem;
+  color: var(--rv-text-soft);
+  font-size: 1.1rem;
+  max-width: 600px;
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.card-grid article {
+  border: 1px solid var(--rv-border);
+  border-radius: 20px;
+  background: var(--rv-surface);
+  padding: 1.75rem;
+  box-shadow: var(--rv-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-grid article:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+}
+.icon-box {
+  width: 48px;
+  height: 48px;
+  background: var(--rv-primary-soft);
+  color: var(--rv-primary);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  font-size: 1.25rem;
+}
+.card-grid h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--rv-text);
+}
+.card-grid p {
+  margin: 0;
+  color: var(--rv-text-soft);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.contact-link {
+  color: var(--rv-primary);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+.contact-link:hover {
+  color: var(--rv-primary-hover);
+  text-decoration: underline;
+}
+@media (max-width: 768px) {
+  .legal-shell {
+    padding: 1.5rem 1rem;
+  }
+  .legal-shell h2 {
+    font-size: 1.75rem;
+  }
+}
